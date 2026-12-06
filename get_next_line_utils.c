@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   get_next_line_utils.c                              :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: matduart <matduart@student.42.fr>          +#+  +:+       +#+        */
+/*   By: mateus <mateus@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/16 16:26:19 by matduart          #+#    #+#             */
-/*   Updated: 2026/11/24 15:20:09 by matduart         ###   ########.fr       */
+/*   Updated: 2026/12/06 16:39:07 by mateus           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,13 +36,42 @@ int	check_for_newline(const char *line)
 	return (0);
 }
 
-char	*add_to_line(char *buf, char *line, ssize_t red)
+size_t	piece_len(const char *stash)
+{
+	size_t	len;
+
+	len = 0;
+	while (stash[len] && stash[len] != '\n')
+		len++;
+	if (stash[len] == '\n')
+		len++;
+	return (len);
+}
+
+void	cut_stash(char *stash)
+{
+	size_t	n;
+	size_t	i;
+
+	n = piece_len(stash);
+	i = 0;
+	while (stash[n + i])
+	{
+		stash[i] = stash[n + i];
+		i++;
+	}
+	stash[i] = 0;
+}
+
+char	*add_to_line(char *line, char *stash)
 {
 	char	*temp;
+	size_t	len;
 	size_t	i;
-	ssize_t	j;
+	size_t	j;
 
-	temp = malloc(ft_strlen(line) + red + 1);
+	len = piece_len(stash);
+	temp = malloc(ft_strlen(line) + len + 1);
 	if (!temp)
 	{
 		free(line);
@@ -55,56 +84,10 @@ char	*add_to_line(char *buf, char *line, ssize_t red)
 		i++;
 	}
 	j = 0;
-	while (j < red)
-		temp[i++] = buf[j++];
+	while (j < len)
+		temp[i++] = stash[j++];
 	temp[i] = 0;
 	free(line);
+	cut_stash(stash);
 	return (temp);
-}
-
-char	*get_line(const char *holder)
-{
-	char	*line;
-	int		i;
-
-	i = 0;
-	if (!holder || !holder[0])
-		return (NULL);
-	while (holder[i] && holder[i] != '\n')
-		i++;
-	if (holder[i] == '\n')
-		i++;
-	line = malloc(i + 1);
-	if (!line)
-		return (NULL);
-	line[i] = 0;
-	while (--i >= 0)
-		line[i] = holder[i];
-	return (line);
-}
-
-char	*trim_holder(char *holder)
-{
-	char	*trim;
-	int		i;
-	int		j;
-
-	i = 0;
-	while (holder && holder[i] && holder[i] != '\n')
-		i++;
-	if (!holder || !holder[i] || !holder[i + 1])
-	{
-		free(holder);
-		return (NULL);
-	}
-	trim = malloc(ft_strlen(holder) - i);
-	if (trim)
-	{
-		j = 0;
-		while (holder[++i])
-			trim[j++] = holder[i];
-		trim[j] = 0;
-	}
-	free(holder);
-	return (trim);
 }

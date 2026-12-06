@@ -6,7 +6,7 @@
 /*   By: matduart <matduart@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/16 15:30:10 by matduart          #+#    #+#             */
-/*   Updated: 2026/11/24 15:18:20 by matduart         ###   ########.fr       */
+/*   Updated: 2026/12/02 13:20:09 by matduart         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,29 +14,29 @@
 
 char	*get_next_line(int fd)
 {
-	static char	*holder;
+	static char	stash[BUFFER_SIZE + 1];
 	char		*line;
-	char		*buf;
 	ssize_t		red;
 
-	buf = malloc(BUFFER_SIZE + 1);
-	if (!buf)
-		return (NULL);
-	red = 1;
-	while (red > 0 && !check_for_newline(holder))
+	line = NULL;
+	while (1)
 	{
-		red = read(fd, buf, BUFFER_SIZE);
-		if (red > 0)
-			holder = add_to_line(buf, holder, red);
+		if (stash[0])
+		{
+			line = add_to_line(line, stash);
+			if (!line)
+				return (NULL);
+		}
+		if (check_for_newline(line))
+			return (line);
+		red = read(fd, stash, BUFFER_SIZE);
+		if (red < 0)
+		{
+			free(line);
+			return (NULL);
+		}
+		stash[red] = 0;
+		if (red == 0)
+			return (line);
 	}
-	free(buf);
-	if (red < 0)
-	{
-		free(holder);
-		holder = NULL;
-		return (NULL);
-	}
-	line = get_line(holder);
-	holder = trim_holder(holder);
-	return (line);
 }

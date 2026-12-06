@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   get_next_line.h                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: matduart <matduart@student.42.fr>          +#+  +:+       +#+        */
+/*   By: mateus <mateus@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/16 15:30:29 by matduart          #+#    #+#             */
-/*   Updated: 2026/11/24 15:26:36 by matduart         ###   ########.fr       */
+/*   Updated: 2026/12/06 16:15:13 by mateus           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,8 +23,8 @@
 char	*get_next_line(int fd);
 size_t	ft_strlen(const char *str);
 int		check_for_newline(const char *line);
-char	*add_to_line(char *buf, char *line, ssize_t red);
-char	*get_line(const char *holder);
-char	*trim_holder(char *holder);
+size_t	piece_len(const char *stash);
+char	*add_to_line(char *line, char *stash);
+void	cut_stash(char *stash);
 
 #endif
